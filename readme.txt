@@ -3,7 +3,7 @@ Contributors: a3rev, nguyencongtuan
 Tags: WooCommerce, WooCommerce Email Inquiry, WooCommerce Catalog Visibility, WooCommerce add to cart, WooCommerce Brochure Page, WooCommerce product Emails
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 3.5.1
+Stable tag: 3.5.2
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -131,6 +131,9 @@ You can use this plugin only when you have installed the WooCommerce plugin.
 
 
 == Changelog ==
+
+= 3.5.2 - 2026/12/10 =
+* Fix - WordPress 7.2: the a3 menu icon in the admin sidebar now lines up with its label instead of sitting too high
 
 = 3.5.1 - 2026/07/02 =
 * Security - Add nonce verification to the public email inquiry submit handler
@@ -824,6 +827,9 @@ You can use this plugin only when you have installed the WooCommerce plugin.
 
 
 == Upgrade Notice ==
+
+= 3.5.2 =
+This maintenance release fixes the position of the a3 menu icon in the admin sidebar on WordPress 7.2.
 
 = 3.5.1 =
 This release includes security hardening for the email inquiry AJAX handlers and admin settings.
