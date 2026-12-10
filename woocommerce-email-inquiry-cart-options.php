@@ -4,13 +4,13 @@ Plugin Name: Email Inquiry & Cart Options for WooCommerce
 Description: Transform your entire WooCommerce products catalog or any individual product into an online brochure with Product Email Inquiry button and pop-up email form. Add product email inquiry functionality to any product either with WooCommerce functionality or hide that functionality and the page becomes a brochure.
 Version: 3.5.2
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.2
 Author: a3rev Software
 Author URI: https://a3rev.com/
 Text Domain: woocommerce-email-inquiry-cart-options
 Domain Path: /languages
 WC requires at least: 6.0.0
-WC tested up to: 10.6
+WC tested up to: 11.3
 License: This software is under commercial license and copyright to A3 Revolution Software Development team
 
 	WooCommerce Email Inquiry & Cart Options. Plugin for the WooCommerce shopping Cart.
