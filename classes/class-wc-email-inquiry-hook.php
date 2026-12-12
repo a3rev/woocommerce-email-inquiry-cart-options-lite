@@ -464,7 +464,7 @@ class Hook_Filter
 	}
 	
 	public static function admin_sidebar_menu_css() {
-		wp_enqueue_style( 'a3rev-wc-ei-admin-sidebar-menu-style', WC_EMAIL_INQUIRY_CSS_URL . '/admin_sidebar_menu.css' );
+		wp_enqueue_style( 'a3rev-wc-ei-admin-sidebar-menu-style', WC_EMAIL_INQUIRY_CSS_URL . '/admin_sidebar_menu.css', array(), WC_EMAIL_INQUIRY_VERSION );
 	}
 
 	public static function plugin_extension_box( $boxes = array() ) {
