@@ -105,7 +105,7 @@ class Hook_Filter
 
 		$product_id = $product->get_id();
 		
-		if (Functions::check_hide_add_cart_button($product_id) ) {
+		if ( self::check_hide_add_cart_or_price( $product_id ) ) {
 			ob_start();
 		}
 	}
@@ -119,7 +119,7 @@ class Hook_Filter
 
 		$product_id = $product->get_id();
 		
-		if (Functions::check_hide_add_cart_button($product_id)){
+		if ( self::check_hide_add_cart_or_price( $product_id ) ){
 			ob_end_clean();
 		}
 	}
@@ -245,6 +245,111 @@ class Hook_Filter
 		if ( Functions::check_hide_price( $product_id ) ) return '';
 		
 		return $cart_contents_total;
+	}
+
+	// Product can't be bought, and its add to cart button is removed, when add to cart button or price is hidden
+	public static function check_hide_add_cart_or_price( $product_id ) {
+		return Functions::check_hide_add_cart_button( $product_id ) || ( ! function_exists( 'wc_orders_quotes_check_pin' ) && 'external' !== \WC_Product_Factory::get_product_type( $product_id ) && Functions::check_hide_price( $product_id ) );
+	}
+
+	public static function hide_purchasable( $purchasable, $object ) {
+		// Don't change if Quote & Order is installed, or for cron and WP-CLI
+		if ( ! $purchasable || function_exists( 'wc_orders_quotes_check_pin' ) || ( wp_doing_cron() && 'wp-cron.php' === basename( $_SERVER['SCRIPT_FILENAME'] ) ) || doing_action( 'action_scheduler_run_queue' ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return $purchasable;
+		}
+
+		$product_id = $object->get_id();
+		if ( $object->get_parent_id() ) {
+			$product_id = $object->get_parent_id();
+		}
+
+		if ( ( wp_doing_ajax() || !is_admin() ) && self::check_hide_add_cart_or_price( $product_id ) ) return false;
+
+		return $purchasable;
+	}
+
+	// Price is hidden on the front end only: not in admin, cron or WP-CLI, and not if Quote & Order is installed
+	public static function is_hidden_price() {
+		if ( function_exists( 'wc_orders_quotes_check_pin' ) || ( wp_doing_cron() && 'wp-cron.php' === basename( $_SERVER['SCRIPT_FILENAME'] ) ) || doing_action( 'action_scheduler_run_queue' ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return false;
+		}
+
+		return ( wp_doing_ajax() || !is_admin() ) && Functions::check_hide_price( 0 );
+	}
+
+	// Store API product data and collection data, also when blocks preload them: no prices when price is hidden
+	public static function hide_store_api_prices( $response, $server, $request ) {
+		if ( ! $response instanceof \WP_REST_Response || ! preg_match( '#^/wc/store(/v\d+)?/products([/?]|$)#i', $request->get_route() ) || ! self::is_hidden_price() ) {
+			return $response;
+		}
+
+		$data = $response->get_data();
+		if ( ! is_array( $data ) ) {
+			return $response;
+		}
+
+		if ( array_key_exists( 'price_range', $data ) ) {
+			$data['price_range'] = null;
+		}
+
+		$hide = function ( $prices ) {
+			$prices = (array) $prices;
+			$prices['price'] = $prices['regular_price'] = $prices['sale_price'] = '';
+			$prices['price_range'] = null;
+			return (object) $prices;
+		};
+
+		// One product, or a list of products
+		if ( isset( $data['prices'] ) ) {
+			$data['prices'] = $hide( $data['prices'] );
+		}
+		foreach ( $data as $key => $item ) {
+			if ( is_array( $item ) && isset( $item['prices'] ) ) {
+				$data[ $key ]['prices'] = $hide( $item['prices'] );
+			}
+		}
+
+		$response->set_data( $data );
+
+		return $response;
+	}
+
+	public static function hide_structured_data_price( $markup ) {
+		if ( self::is_hidden_price() ) {
+			unset( $markup['offers'] );
+
+			// No Product node without offers, review or rating
+			if ( empty( $markup['review'] ) && empty( $markup['aggregateRating'] ) ) {
+				return array();
+			}
+		}
+
+		return $markup;
+	}
+
+	// Variable product form data: no prices when price is hidden
+	public static function hide_variation_prices( $data ) {
+		if ( self::is_hidden_price() ) {
+			$data['display_price']         = '';
+			$data['display_regular_price'] = '';
+			$data['price_html']            = '';
+		}
+
+		return $data;
+	}
+
+	// Product Filters price block: no price range when price is hidden
+	public static function hide_product_filter_price( $results, $filter_type ) {
+		if ( 'price' === $filter_type && self::is_hidden_price() ) {
+			return array( 'min_price' => 0, 'max_price' => 0 );
+		}
+
+		return $results;
+	}
+
+	// Same min and max hides the price filter widget
+	public static function hide_price_filter_amount( $amount ) {
+		return self::is_hidden_price() ? 0 : $amount;
 	}
 
 	public static function render_block_core_shortcode( $content, $parsed_block, $block ) {

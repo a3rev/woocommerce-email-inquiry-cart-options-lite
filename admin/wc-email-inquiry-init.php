@@ -113,6 +113,19 @@ add_filter('woocommerce_cart_subtotal', array('\A3Rev\WCEmailInquiry\Hook_Filter
 add_filter('woocommerce_cart_total', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_mini_cart_contents_total'), 101 );
 add_filter('woocommerce_cart_contents_total', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_mini_cart_contents_total'), 101 );
 
+// Product can't be bought when add to cart button or price is hidden
+add_filter( 'woocommerce_is_purchasable', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_purchasable'), 101, 2 );
+add_filter( 'woocommerce_variation_is_purchasable', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_purchasable'), 101, 2 );
+
+// Hide price from the Store API, the product structured data, the variable product form data and the price filters
+add_filter( 'rest_post_dispatch', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_store_api_prices'), 101, 3 );
+add_filter( 'woocommerce_hydration_request_after_callbacks', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_store_api_prices'), 101, 3 );
+add_filter( 'woocommerce_structured_data_product', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_structured_data_price'), 101 );
+add_filter( 'woocommerce_available_variation', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_variation_prices'), 101 );
+add_filter( 'woocommerce_pre_product_filter_data', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_product_filter_price'), 101, 2 );
+add_filter( 'woocommerce_price_filter_widget_min_amount', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_price_filter_amount'), 101 );
+add_filter( 'woocommerce_price_filter_widget_max_amount', array('\A3Rev\WCEmailInquiry\Hook_Filter', 'hide_price_filter_amount'), 101 );
+
 // Include Modal container to footer
 add_action( 'wp_footer', array( '\A3Rev\WCEmailInquiry\Hook_Filter', 'wc_email_inquiry_modal_popup' ) );
 
@@ -155,9 +168,9 @@ add_shortcode('wc_email_inquiry_bt', function( $attributes ) {
 		'button_class' => '',
     ), $attributes ) );
 
-    $product_id = WCEmailInquiry\Functions::get_current_product_id( $product_id );
+    $product_id = absint( WCEmailInquiry\Functions::get_current_product_id( $product_id ) );
 
-	if ( empty( $product_id ) ) return '';
+	if ( empty( $product_id ) || ! WCEmailInquiry\Functions::is_published_product( $product_id ) ) return '';
 
 	if ( ! WCEmailInquiry\Functions::check_add_email_inquiry_button( $product_id ) ) return '';
 

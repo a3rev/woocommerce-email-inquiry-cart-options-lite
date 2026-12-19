@@ -26,15 +26,16 @@ function render_block_a3_wc_ei_button( $attributes, $content, $block ) {
 	if ( ! \A3Rev\WCEmailInquiry\Functions::check_add_email_inquiry_button( $product_id ) ) return '';
 
 	$container_classes = '';
-	$container_classes .= isset( $attributes['width'] ) ? ' has-custom-width wp-block-button__width-' . $attributes['width'] : '';
-	$container_classes .= isset( $attributes['textAlign'] ) ? ' has-text-align-' . $attributes['textAlign'] : '';
+	$container_classes .= isset( $attributes['width'] ) ? ' has-custom-width wp-block-button__width-' . absint( $attributes['width'] ) : '';
+	$container_classes .= isset( $attributes['textAlign'] ) && in_array( $attributes['textAlign'], array( 'left', 'center', 'right' ), true ) ? ' has-text-align-' . $attributes['textAlign'] : '';
     
-    $classes = 'wp-block-button__link wp-element-button %s';
-	$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => $classes ) );
+    $classes = 'wp-block-button__link wp-element-button';
+	$wrapper_attributes = str_replace( '%', '%%', get_block_wrapper_attributes( array( 'class' => $classes ) ) );
+	$wrapper_attributes = preg_replace( '/' . $classes . '/', $classes . ' %s', $wrapper_attributes, 1 );
 
-    $btText = ! empty( $attributes['content'] ) ? wp_kses_post( $attributes['content'] ) : __( 'Product Enquiry' );
+    $btText = str_replace( '%', '%%', ! empty( $attributes['content'] ) ? wp_kses_post( $attributes['content'] ) : __( 'Product Enquiry' ) );
 
-    $buttonOutput = '<div class="wp-block-button '.$container_classes.'"><a %s '.$wrapper_attributes.' data-product_id="'.$product_id.'" form_action="hide">'.$btText.'%s</a></div>';
+    $buttonOutput = '<div class="wp-block-button '.$container_classes.'"><a %s '.$wrapper_attributes.' data-product_id="'.absint( $product_id ).'" form_action="hide">'.$btText.'%s</a></div>';
 
     $page_type = '';
     if ( is_product() ) {

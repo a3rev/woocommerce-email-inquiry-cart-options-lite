@@ -109,6 +109,7 @@
 				your_phone: 	your_phone,
 				your_message: 	your_message,
 				send_copy:		send_copy,
+				agree_terms:	is_agree_terms,
 				security: 		wc_ei_default_vars.security_nonce
 			};
 

@@ -3,7 +3,7 @@ Contributors: a3rev, nguyencongtuan
 Tags: WooCommerce, WooCommerce Email Inquiry, WooCommerce Catalog Visibility, WooCommerce add to cart, WooCommerce Brochure Page, WooCommerce product Emails
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 3.5.2
+Stable tag: 3.5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -132,6 +132,13 @@ You can use this plugin only when you have installed the WooCommerce plugin.
 
 == Changelog ==
 
+= 3.5.3 - 2026/12/19 =
+* Security - Hardening for the email inquiry form, the inquiry button shortcode, the Inquiry Button block and Hide Price
+* Tweak - When Hide Add to Cart or Hide Price applies, the product can't be added to the cart
+* Tweak - With Hide Price on, variable products show the Email Inquiry button without an Add to Cart button
+* Tweak - With Hide Price on, prices are left out of the product data WooCommerce sends to blocks and search engines, and the price filters don't show
+* Fix - Inquiry Button block text can contain a % sign
+
 = 3.5.2 - 2026/12/10 =
 * Fix - WordPress 7.2: the a3 menu icon in the admin sidebar now lines up with its label instead of sitting too high
 * Tweak - The admin menu stylesheet now loads with the plugin version, so browsers fetch the updated file after each update
@@ -177,6 +184,9 @@ You can use this plugin only when you have installed the WooCommerce plugin.
 The full changelog, back to 1.0.0, is in [changelog.txt](https://plugins.svn.wordpress.org/woocommerce-email-inquiry-cart-options/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 3.5.3 =
+This release includes security hardening. After this update, on the default settings signed-out visitors can't add products with a hidden price or Add to Cart button to the cart, and Product Collection blocks may show "Read more" in place of "Add to cart". Hidden prices are left out of the product data for blocks and search engines, so Search Console Product reports will change. Purge the page, REST and JS caches after updating.
 
 = 3.5.2 =
 This maintenance release fixes the position of the a3 menu icon in the admin sidebar on WordPress 7.2, and has compatibility with WordPress 7.2 and WooCommerce 11.3.
