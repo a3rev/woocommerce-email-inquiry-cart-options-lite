@@ -1,6 +1,6 @@
 *** Email Inquiry & Cart Options for WooCommerce Changelog ***
 
-= 3.5.3 - 2026/12/19 =
+= 3.5.3 - 2026/12/21 =
 * Security - Hardening for the email inquiry form, the inquiry button shortcode, the Inquiry Button block and Hide Price
 * Tweak - When Hide Add to Cart or Hide Price applies, the product can't be added to the cart
 * Tweak - With Hide Price on, variable products show the Email Inquiry button without an Add to Cart button
