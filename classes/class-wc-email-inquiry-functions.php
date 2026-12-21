@@ -214,11 +214,20 @@ class Functions
 		$wpdb->delete( $wpdb->postmeta, array( 'meta_key' => '_wc_email_inquiry_settings_custom' ) );
 	}
 	
+	public static function is_published_product( $product_id ) {
+		$post = empty( $product_id ) ? null : get_post( $product_id );
+		if ( $post && 'product_variation' === $post->post_type && 'publish' === $post->post_status ) {
+			$post = get_post( $post->post_parent );
+		}
+
+		return $post && 'product' === $post->post_type && 'publish' === $post->post_status;
+	}
+
 	public static function email_inquiry( $product_id, $your_name, $your_email, $your_phone, $your_message, $send_copy_yourself = 1 ) {
 		global $wc_email_inquiry_contact_form_settings;
 		$wc_email_inquiry_contact_success = stripslashes( get_option( 'wc_email_inquiry_contact_success', '' ) );
 		
-		if ( self::check_add_email_inquiry_button($product_id) ) {
+		if ( self::is_published_product( $product_id ) && self::check_add_email_inquiry_button($product_id) ) {
 			
 			if ( trim( $wc_email_inquiry_contact_success ) != '') $wc_email_inquiry_contact_success = wpautop(wptexturize( $wc_email_inquiry_contact_success ));
 			else $wc_email_inquiry_contact_success = __("Thanks for your inquiry - we'll be in touch with you as soon as possible!", 'woocommerce-email-inquiry-cart-options' );
@@ -289,7 +298,7 @@ class Functions
 			
 			wp_mail( $to_email, $subject, $content, $headers, '' );
 			
-			if ($send_copy_yourself == 1) {
+			if ($send_copy_yourself == 1 && 'no' !== $wc_email_inquiry_contact_form_settings['inquiry_send_copy'] ) {
 				wp_mail( $your_email, $subject_yourself, $content, $headers_yourself, '' );
 			}
 			

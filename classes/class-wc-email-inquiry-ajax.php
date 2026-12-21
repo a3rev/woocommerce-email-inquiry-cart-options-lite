@@ -55,6 +55,33 @@ class Ajax
 			die();
 		}
 
+		global $wc_email_inquiry_contact_form_settings;
+		$required_error = ' ' . __( 'is required', 'woocommerce-email-inquiry-cart-options' );
+		$form_errors    = array();
+
+		if ( isset( $wc_email_inquiry_contact_form_settings['name_required'] ) && 'no' !== $wc_email_inquiry_contact_form_settings['name_required'] && '' === trim( $your_name ) ) {
+			$form_errors[] = __( 'Name', 'woocommerce-email-inquiry-cart-options' ) . $required_error;
+		}
+
+		if ( isset( $wc_email_inquiry_contact_form_settings['show_phone'] ) && 'no' !== $wc_email_inquiry_contact_form_settings['show_phone']
+			&& isset( $wc_email_inquiry_contact_form_settings['phone_required'] ) && 'no' !== $wc_email_inquiry_contact_form_settings['phone_required'] && '' === trim( $your_phone ) ) {
+			$form_errors[] = __( 'Phone', 'woocommerce-email-inquiry-cart-options' ) . $required_error;
+		}
+
+		if ( isset( $wc_email_inquiry_contact_form_settings['message_required'] ) && 'no' !== $wc_email_inquiry_contact_form_settings['message_required'] && '' === trim( $your_message ) ) {
+			$form_errors[] = __( 'Message', 'woocommerce-email-inquiry-cart-options' ) . $required_error;
+		}
+
+		if ( ! ( isset( $wc_email_inquiry_contact_form_settings['acceptance'] ) && 'no' === $wc_email_inquiry_contact_form_settings['acceptance'] ) && empty( $_POST['agree_terms'] ) ) {
+			$form_errors[] = __( 'You need to agree to the website terms and conditions if want to submit this inquiry', 'woocommerce-email-inquiry-cart-options' );
+		}
+
+		if ( ! empty( $form_errors ) ) {
+			$json_var['message'] = implode( '<br />', array_map( 'esc_html', $form_errors ) );
+			wp_send_json( $json_var );
+			die();
+		}
+
 		$email_result = Functions::email_inquiry( $product_id, $your_name, $your_email, $your_phone, $your_message, $send_copy_yourself );
 
 		if ( false !== $email_result ) {
